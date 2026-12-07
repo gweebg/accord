@@ -7,3 +7,10 @@ In the NieR universe, Accord is an android that serves as a recorder of world ev
 > To have the same ending... We are not so foolish to have it repeat again.
 
 Which is why I chose it as the name for my home-lab's monitoring stack.
+
+## What is it?
+
+This is my self-hosted monitoring stack, deployed with Terraform + Ansible with Docker containers to PVE. The stack currently includes:
+- [Zabbix](https://www.zabbix.com/) - Monitors stuff
+- [Nebula Sync](https://github.com/lovelaze/nebula-sync) - Synchronizes configs between HA-backed services I have hosted
+- [Traefik](https://traefik.io/traefik) - Reverse proxy for Zabbix
