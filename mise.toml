@@ -1,2 +1,11 @@
 [env]
 _.file = ".env"
+
+[tasks.validate]
+description = "Format, validate and plan Terraform changes"
+dir = "terraform"
+run = """
+set -e
+terraform fmt -recursive
+terraform validate
+"""
