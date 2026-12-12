@@ -1,11 +1,23 @@
+[tools]
+terraform = "1.17.3"
+awscli    = "2"
+
 [env]
 _.file = ".env"
 
+[tasks.login]
+description = "Log in to AWS SSO if the session has expired"
+run = "aws sts get-caller-identity >/dev/null 2>&1 || aws sso login"
+
 [tasks.validate]
-description = "Format, validate and plan Terraform changes"
+description = "Format and validate Terraform"
 dir = "terraform"
-run = """
-set -e
-terraform fmt -recursive
-terraform validate
-"""
+run = [
+  "terraform fmt -recursive",
+  "terraform validate",
+]
+
+[tasks.bucket]
+description = "Show state files in the S3 bucket"
+depends = ["login"]
+run = "aws s3 ls s3://accord-terraform-state-164892691163-eu-north-1-an/accord/ --recursive --human-readable"
