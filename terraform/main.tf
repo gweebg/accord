@@ -1,17 +1,17 @@
 resource "proxmox_virtual_environment_vm" "accord" {
 
-  name        = "accord"
+  name        = var.vm_name
   description = "Managed by Terraform"
-  tags        = ["linux", "deployed", "mgmt"]
+  tags        = var.vm_tags
   on_boot     = true
 
-  node_name = "pve-node-3"
+  node_name = var.node_name
   vm_id     = null # use the next free available id
 
   clone {
-    vm_id        = 9000
+    vm_id        = var.vm_template_id
     retries      = 3
-    datastore_id = "local-lvm"
+    datastore_id = var.disk_datastore_id
   }
 
   machine       = "q35"
@@ -23,36 +23,37 @@ resource "proxmox_virtual_environment_vm" "accord" {
   stop_on_destroy = true
 
   cpu {
-    cores = 2
+    cores = var.vm_cores
     type  = "host"
   }
 
   memory {
-    dedicated = 2048
-    floating  = 2048 # when equal to `dedicated` balloning is enabled
+    dedicated = var.vm_memory_mb
+    floating  = var.vm_memory_mb # when equal to `dedicated` balloning is enabled
   }
 
   disk {
-    datastore_id = "local-lvm"
+    datastore_id = var.disk_datastore_id
     interface    = "scsi0"
-    size         = 10
+    size         = var.disk_os_gb
     discard      = "on"
     ssd          = true
     iothread     = true
   }
 
   disk {
-    datastore_id = "local-lvm"
+    datastore_id = var.disk_datastore_id
     interface    = "scsi1"
-    size         = 30
+    size         = var.disk_data_gb
     discard      = "on"
     ssd          = true
     iothread     = true
   }
 
   network_device {
-    bridge = "vmbr0"
-    model  = "virtio"
+    bridge  = "vmbr0"
+    model   = "virtio"
+    vlan_id = var.net_vlan_id
   }
 
   serial_device {}
@@ -62,22 +63,22 @@ resource "proxmox_virtual_environment_vm" "accord" {
   }
 
   initialization {
-    datastore_id = "local-lvm"
+    datastore_id = var.disk_datastore_id
 
     ip_config {
       ipv4 {
-        address = "10.0.10.40/24"
-        gateway = "10.0.10.1"
+        address = var.net_ip_cidr
+        gateway = var.net_gateway
       }
     }
 
     dns {
-      # domain  = 
-      servers = ["10.0.10.1"]
+      domain  = var.dns_domain
+      servers = var.dns_servers
     }
 
     user_account {
-      username = "cloud"
+      username = var.ci_user
     }
   }
 
