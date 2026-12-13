@@ -56,12 +56,6 @@ resource "proxmox_virtual_environment_vm" "accord" {
     vlan_id = var.net_vlan_id
   }
 
-  serial_device {}
-
-  vga {
-    type = "serial0"
-  }
-
   initialization {
     datastore_id = var.disk_datastore_id
 
